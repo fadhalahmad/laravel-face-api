@@ -1,0 +1,118 @@
+1. Cara Install (dok : lumen.laravel.com)
+   > Ke terminal tempat simpan project aplikasi kita, lalu ketikkan :
+	composer create-project laravel/lumen api-lumen "9.0.*"
+
+   > Jika sudah terinstall, jalankan : php -S localhost:8000 -t public
+
+
+2. Menggunakan Lumen Generator
+   > saat pertama di install, perintah artisan nya terbatas, misal perintah "make" hanya sedikit (cek di : php artisan list)
+   > Untuk itu perlu install lumen generator supaya perintah artisan nya jadi lengkap, caranya :
+	* Kunjungi : https://github.com/flipboxstudio/lumen-generator
+	* Ke terminal (di dalam project lumen kita), lalu ketikkan :
+		composer require flipbox/lumen-generator
+	* Didalam file bootstrap/app.php file, add:
+		$app->register(Flipbox\LumenGenerator\LumenGeneratorServiceProvider::class);
+	* cek lagi dengan (php artisan list)
+    > Generate key, supaya APP_KEY= di file .env terisi, caranya ke terminal dan ketikkan :
+	php artisan key:generate
+
+
+3. Contoh penggunaan route di lumen :
+   > GET    : $router->get('kategori', 'KategoriController@index');
+   > GET 1  : $router->get('kategori/{id}', 'KategoriController@show');
+   > POST   : $router->post('kategori', 'KategoriController@store');
+   > DELETE : $router->delete('kategori/{id}', 'KategoriController@destroy');
+   > UPDATE : $router->put('kategori/{id}', 'KategoriController@update');
+
+
+4. Menggunakan Group Router
+   -> ini supaya url yang dihasilkan bisa di custom, misal depannya di tambahkan kata 'api'
+   -> yang tadinya : http://127.0.0.1:8000/nama_endpoint
+   -> menjadi      : http://127.0.0.1:8000/api/nama_endpoint
+   -> Contoh :
+	$router->group(['prefix' => 'api'], function() use ($router) {
+	    $router->get('kategori', ['uses' => 'KategoriController@index']);
+            $router->get('kategori/{id}', ['uses' => 'KategoriController@show']);
+            $router->post('kategori', ['uses' => 'KategoriController@store']);
+            $router->delete('kategori/{id}', ['uses' => 'KategoriController@destroy']);
+            $router->put('kategori/{id}', ['uses' => 'KategoriController@update']);
+	});
+
+
+5. Migration (cara sama seperti laravel) (bisa)
+ex : php artisan make:migration --create=users create_users_table
+
+6. Seeder, Factory, Faker (coba samakan dengan laravel apakah bisa?) (bisa)
+
+7. Controller
+   > Di Bootstrap -> app.php, hilangkan komentar pada :
+	$app->withFacades();
+	$app->withEloquent();
+
+-------------------------------------------------------------------------
+LUMEN - JWT
+
+STEP I (Install) : https://jwt-auth.readthedocs.io/en/develop/lumen-installation/
+   1. Ke terminal project : composer require tymon/jwt-auth
+
+   2. Buat folder "config" di direktori utama
+      - copykan : vendor/tymon/jwt-auth/config/config.php ke folder ini dan ubah namanya menjadi jwt.php
+
+   3. Buka bootstrap/app.php :
+      - masukkan : $app->configure('jwt') -> dibawah $app->configure('app');
+
+      - Uncomment this line :
+         $app->register(App\Providers\AuthServiceProvider::class);
+
+      - Add this line :
+         $app->register(Tymon\JWTAuth\Providers\LumenServiceProvider::class);
+
+      - Uncomment :
+         $app->routeMiddleware([
+            'auth' => App\Http\Middleware\Authenticate::class,
+         ]);
+
+   4. Ke terminal : php artisan jwt:secret
+      - This will update your .env file with something like JWT_SECRET=foobar
+
+STEP II (Quick Start) : https://jwt-auth.readthedocs.io/en/develop/quick-start/
+   1. Edit model "User" seperti di dokumentasi
+
+   2. Buat file "auth.php" di folder config, lalu copykan script di bawah ini :
+      <?php
+         return [
+            'defaults' => [
+               'guard' => 'api',
+               'passwords' => 'users',
+            ],
+
+            'guards' => [
+               'api' => [
+                     'driver' => 'jwt',
+                     'provider' => 'users',
+               ],
+            ],
+
+            'providers' => [
+               'users' => [
+                     'driver' => 'eloquent',
+                     'model' => \App\Models\User::class
+               ]
+            ]
+         ];
+   
+   3. Buka bootstrap/app.php :
+      - masukkan : $app->configure('auth')
+
+
+STEP III : Buat Fungsi Login, Logout, Register, dll di controller dan routes nya
+
+
+
+-------------------------------------------------------------------------
+Yang bisa di laravel tapi tidak bisa/belum ketemu di lumen :
+1. Penggunaan Route Model Binding
+2. Penggunaan resource pada GET 1 Data
+3. Custom result 404
+4. Validasi di form request
